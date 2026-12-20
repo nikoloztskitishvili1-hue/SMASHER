@@ -396,3 +396,46 @@ body{display:block}
   .hud{top:56px}.multi{font-size:60px}.leader-teaser{min-height:30px;padding:6px 14px}
 }
 
+
+/* Two-button presentation only: preserve the original cash-out styling. */
+#game .controls .cash {
+  box-shadow: 0 0 0 4px #124e40, 0 0 17px #10b98160, 0 8px 20px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35), inset 0 0 0 3px #bdffe655, inset 0 -5px 13px #05583c77;
+}
+#game .controls .cash:disabled {
+  box-shadow: 0 8px 20px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35), inset 0 0 0 2px #a0ffca33;
+}
+/* One fixed border replaces every idle, active, hold and combo ring. */
+#game .controls .primary {
+  border: 2px solid #4FA3BD;
+  box-shadow: 0 8px 20px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+  animation: none;
+  filter: none;
+}
+#game .controls .primary:not(.active) {
+  background: linear-gradient(145deg,#183442 0%,#17283c 43%,#17162e 100%) padding-box;
+}
+#game .controls .primary::before,
+#game .controls .primary::after {
+  content: none;
+  display: none;
+  animation: none;
+  transform: none;
+  background: none;
+  filter: none;
+  box-shadow: none;
+}
+#game .controls .primary span {
+  text-shadow: 0 1px 3px #030508a0;
+}
+#game .controls .primary:disabled {
+  opacity: 1;
+  background: linear-gradient(145deg,#142431 0%,#151e2e 43%,#151329 100%) padding-box;
+}
+#game .controls .primary:disabled span { opacity: .55; }
+#game .controls .primary:active:not(:disabled) {
+  transform: scale(.97);
+  filter: none;
+}
+/* Keep keyboard focus visible without adding a second circular ring. */
+#game .controls .primary:focus-visible { outline: 2px solid transparent; }
+#game .controls .primary:focus-visible span { text-decoration: underline; text-underline-offset: .15em; }
