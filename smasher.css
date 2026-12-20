@@ -404,15 +404,33 @@ body{display:block}
 #game .controls .cash:disabled {
   box-shadow: 0 8px 20px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35), inset 0 0 0 2px #a0ffca33;
 }
-/* One fixed border replaces every idle, active, hold and combo ring. */
+/* Tactile primary dome: one static cyan border; only the outer shadow breathes. */
 #game .controls .primary {
-  border: 2px solid #4FA3BD;
-  box-shadow: 0 8px 20px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+  --primary-sheen: .22;
+  --primary-halo: .09;
+  --primary-halo-peak: .27;
+  --primary-depth: 0 8px 20px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35);
+  --primary-inset: inset 0 2px 6px rgba(130,225,250,var(--primary-sheen)), inset 0 -8px 16px rgba(0,0,0,.45);
+  border: 2px solid #4EC8E8;
+  background: radial-gradient(ellipse at 46% 18%,#22364A 0%,#1a2a3a 45%,#111A26 100%) padding-box;
+  box-shadow: var(--primary-depth), 0 0 16px 1px rgba(78,200,232,var(--primary-halo)), var(--primary-inset);
   animation: none;
   filter: none;
+  transition: transform 140ms ease, box-shadow 180ms ease, filter 180ms ease;
 }
-#game .controls .primary:not(.active) {
-  background: linear-gradient(145deg,#183442 0%,#17283c 43%,#17162e 100%) padding-box;
+#game .controls .primary.active:not(:disabled) {
+  --primary-sheen: .25;
+  --primary-halo: .17;
+  border-color: #52D1F0;
+  animation: smasher-primary-breathe 2.4s ease-in-out infinite;
+}
+@keyframes smasher-primary-breathe {
+  0%, 100% {
+    box-shadow: var(--primary-depth), 0 0 16px 1px rgba(78,200,232,var(--primary-halo)), var(--primary-inset);
+  }
+  50% {
+    box-shadow: var(--primary-depth), 0 0 16px 3px rgba(78,200,232,var(--primary-halo-peak)), var(--primary-inset);
+  }
 }
 #game .controls .primary::before,
 #game .controls .primary::after {
@@ -425,16 +443,38 @@ body{display:block}
   box-shadow: none;
 }
 #game .controls .primary span {
-  text-shadow: 0 1px 3px #030508a0;
+  text-shadow: 0 1px 4px rgba(0,0,0,.55);
 }
 #game .controls .primary:disabled {
+  --primary-sheen: .10;
+  --primary-halo: .04;
   opacity: 1;
-  background: linear-gradient(145deg,#142431 0%,#151e2e 43%,#151329 100%) padding-box;
+  background: radial-gradient(ellipse at 46% 18%,#1a2b3b 0%,#151f2b 45%,#101722 100%) padding-box;
 }
 #game .controls .primary:disabled span { opacity: .55; }
-#game .controls .primary:active:not(:disabled) {
-  transform: scale(.97);
+@media (hover: hover) {
+  #game .controls .primary:not(:disabled):hover {
+    --primary-sheen: .30;
+    --primary-halo: .15;
+    --primary-halo-peak: .32;
+  }
+  #game .controls .primary.active:not(:disabled):hover {
+    --primary-halo: .21;
+  }
+}
+#game .controls .primary:active:not(:disabled),
+#game .controls .primary.active.holding:not(:disabled) {
+  --primary-sheen: .39;
+  --primary-halo: .29;
+  animation: none;
+  transform: scale(.95);
   filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #game .controls .primary { transition: none; }
+  #game .controls .primary.active:not(:disabled) { animation: none; }
+  #game .controls .primary:active:not(:disabled),
+  #game .controls .primary.active.holding:not(:disabled) { transform: none; }
 }
 /* Keep keyboard focus visible without adding a second circular ring. */
 #game .controls .primary:focus-visible { outline: 2px solid transparent; }
