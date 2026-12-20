@@ -287,7 +287,27 @@ function buildSprites(){
   // Additional mint sparkle uses the same cached, tiny sprite as existing sparks.
   sparks['#00ff9d']=sprite(24,12,()=>{ctx.beginPath();ctx.moveTo(4,6);ctx.lineTo(19,6);glassEdge('#00ff9d',2,4);glassEdge('#ffffff',.8,0,.85)});
   // Single cached grid/background; no per-frame gradients or grid path construction.
-  const background=sprite(W,H,()=>{ctx.fillStyle='#030508';ctx.fillRect(0,0,W,H);const glow=ctx.createRadialGradient(g.x,g.top,10,g.x,g.top,W*.83);glow.addColorStop(0,'#060911');glow.addColorStop(.65,'#04070c');glow.addColorStop(1,'#030508');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);ctx.strokeStyle='#17202d';ctx.globalAlpha=.32;ctx.lineWidth=.65;ctx.beginPath();for(let x=0;x<=W;x+=39){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=0;y<H;y+=39){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();ctx.globalAlpha=1});
+  const background=sprite(W,H,()=>{
+    // Preserve the original grid geometry; mask only the cached backdrop, not foreground artwork.
+    ctx.strokeStyle='#344457';ctx.globalAlpha=.23;ctx.lineWidth=.65;ctx.beginPath();
+    for(let x=0;x<=W;x+=39){ctx.moveTo(x,0);ctx.lineTo(x,H)}
+    for(let y=0;y<H;y+=39){ctx.moveTo(0,y);ctx.lineTo(W,y)}
+    ctx.stroke();ctx.globalAlpha=1;
+    const y=Math.min(g.top,H*.58),rx=Math.max(1,W*.5),ry=Math.max(1,Math.min(y,H-y));
+    ctx.save();ctx.translate(g.x,y);ctx.scale(rx,ry);
+    // An elliptical alpha vignette softens the grid towards all four edges.
+    ctx.globalCompositeOperation='destination-in';
+    const mask=ctx.createRadialGradient(0,0,0,0,0,1);
+    mask.addColorStop(0,'rgba(0,0,0,1)');mask.addColorStop(.42,'rgba(0,0,0,.85)');
+    mask.addColorStop(.75,'rgba(0,0,0,.25)');mask.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=mask;ctx.fillRect(-g.x/rx,-y/ry,W/rx,H/ry);
+    // Paint the low-key static navy-slate atmosphere underneath the masked grid.
+    ctx.globalCompositeOperation='destination-over';
+    const glow=ctx.createRadialGradient(0,0,0,0,0,1);
+    glow.addColorStop(0,'#111A26');glow.addColorStop(.55,'#0C141F');
+    glow.addColorStop(.82,'#0A0F17');glow.addColorStop(1,'#070B11');
+    ctx.fillStyle=glow;ctx.fillRect(-g.x/rx,-y/ry,W/rx,H/ry);ctx.restore();
+  });
   const fade=sprite(W,55,()=>{const f=ctx.createLinearGradient(0,0,0,55);f.addColorStop(0,'#03050800');f.addColorStop(1,'#030508ee');ctx.fillStyle=f;ctx.fillRect(0,0,W,55)});
   // The ball and three plasma streak palettes are also baked, keeping motion blur cheap.
   const balls=['#bff6ff','#d78aff','#ffbb64'].map(glow=>sprite(128,128,()=>{ctx.translate(64,64);const r=25,a=ctx.createRadialGradient(0,0,r*.5,0,0,r*1.85);a.addColorStop(0,'#e5faff65');a.addColorStop(.5,'#9feaff15');a.addColorStop(1,'#a4eaff00');ctx.fillStyle=a;ctx.fillRect(-50,-50,100,100);const b=ctx.createRadialGradient(-r*.35,-r*.42,r*.08,0,0,r);b.addColorStop(0,'#fff');b.addColorStop(.34,'#f8ffff');b.addColorStop(.70,'#c7d9e3');b.addColorStop(.90,'#8196a7');b.addColorStop(1,'#e5faff');ctx.shadowColor=glow;ctx.shadowBlur=18;ellipse(0,0,r,r);ctx.fillStyle=b;ctx.fill();ctx.shadowBlur=0;ellipse(-r*.36,-r*.42,r*.26,r*.19);ctx.fillStyle='#ffffffb0';ctx.fill()}));
