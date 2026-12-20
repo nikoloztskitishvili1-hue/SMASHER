@@ -396,3 +396,5 @@ body{display:block}
   .hud{top:56px}.multi{font-size:60px}.leader-teaser{min-height:30px;padding:6px 14px}
 }
 
+
+.brand img{display:block;width:clamp(30px,6.5cqw,42px);height:auto;border-radius:12%}
